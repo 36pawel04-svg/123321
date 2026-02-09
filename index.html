@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Czy zostaniesz moją Walentynką?</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: url('https://images.unsplash.com/photo-1558788353-f76d92427f16')
+    no-repeat center center fixed;
+  background-size: cover;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  background: rgba(0,0,0,0.45);
+  padding: 30px 45px;
+  border-radius: 25px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  text-align: center;
+  min-width: 320px;
+}
+
+h1 {
+  color: white;
+  font-size: 2.1rem;
+  margin-bottom: 25px;
+  text-shadow: 2px 2px 10px black;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+button {
+  font-size: 1.2rem;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#yesBtn {
+  background: #ff4d6d;
+  color: white;
+}
+
+#noBtn {
+  position: absolute;
+  background: white;
+  color: black;
+}
+
+/* checkboxy */
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.checkbox-group label {
+  color: #ffd6de; /* jasny różowy */
+  font-size: 1.1rem;
+  cursor: pointer;
+  text-shadow: 1px 1px 3px black; /* lekki cień dla lepszej widoczności */
+}
+
+.checkbox-group input {
+  margin-right: 10px;
+  transform: scale(1.2);
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  font-size: 1.1rem;
+  border-radius: 15px;
+  border: none;
+  margin-bottom: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="container">
+  <h1>💘 Czy zostaniesz moją Walentynką? 💘</h1>
+  <div class="buttons">
+    <button id="yesBtn">TAK</button>
+  </div>
+</div>
+
+<button id="noBtn">Nie</button>
+
+<script>
+let scale = 1;
+let answers = {};
+
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const container = document.getElementById("container");
+
+/* STARTOWA POZYCJA NIE */
+window.addEventListener("load", () => {
+  const yesRect = yesBtn.getBoundingClientRect();
+  noBtn.style.left = yesRect.right + 20 + "px";
+  noBtn.style.top = yesRect.top + "px";
+});
+
+/* UCIEKANIE NIE */
+noBtn.addEventListener("mouseenter", () => {
+  scale += 0.15;
+  yesBtn.style.transform = `scale(${scale})`;
+
+  noBtn.style.left =
+    Math.random() * (window.innerWidth - noBtn.offsetWidth) + "px";
+  noBtn.style.top =
+    Math.random() * (window.innerHeight - noBtn.offsetHeight) + "px";
+});
+
+/* KROK 1 */
+yesBtn.addEventListener("click", () => {
+  noBtn.style.display = "none";
+
+  container.innerHTML = `
+    <h1>🍽️ Gdzie jemy?</h1>
+    <div class="buttons">
+      <button id="home">🏠 W domu</button>
+      <button id="city">🍽️ Na mieście</button>
+    </div>
+  `;
+
+  document.getElementById("home").onclick = () => {
+    answers.jedzenie = "W domu";
+    stepTwo();
+  };
+
+  document.getElementById("city").onclick = () => {
+    answers.jedzenie = "Na mieście";
+    stepTwo();
+  };
+});
+
+/* KROK 2 — checkboxy z własną propozycją */
+function stepTwo() {
+  container.innerHTML = `
+    <h1>✨ Co robimy potem?</h1>
+    <p style="color:white;margin-bottom:15px;">(możesz wybrać kilka opcji)</p>
+
+    <div class="checkbox-group">
+      <label><input type="checkbox" value="Spacer"> 🚶 Spacer</label>
+      <label><input type="checkbox" value="Oglądamy film"> 🎬 Oglądamy film</label>
+      <label><input type="checkbox" value="Łyżwy"> ⛸️ Łyżwy</label>
+      <label>
+        <input type="checkbox" id="customCheck"> 💡 Zaproponuj coś swojego
+      </label>
+    </div>
+
+    <div id="customContainer"></div>
+    <button id="nextStep" style="margin-top:20px;">➡️ Dalej</button>
+  `;
+
+  const customCheck = document.getElementById("customCheck");
+  const customContainer = document.getElementById("customContainer");
+
+  customCheck.addEventListener("change", e => {
+    if (e.target.checked) {
+      customContainer.innerHTML = `
+        <input type="text" id="customInput" placeholder="Np. sushi, karaoke, niespodzianka…">
+      `;
+    } else {
+      customContainer.innerHTML = "";
+    }
+  });
+
+  document.getElementById("nextStep").onclick = () => {
+    answers.aktywnosc = [];
+
+    // zbierz wszystkie zaznaczone checkboxy poza custom
+    document
+      .querySelectorAll('.checkbox-group input[type="checkbox"]:checked')
+      .forEach(cb => {
+        if (cb.value && cb.value !== "Zaproponuj coś swojego") {
+          answers.aktywnosc.push(cb.value);
+        }
+      });
+
+    // dodaj własną propozycję jeśli wpisano
+    const customInput = document.getElementById("customInput");
+    if (customInput && customInput.value.trim()) {
+      answers.aktywnosc.push(customInput.value.trim());
+    }
+
+    if (answers.aktywnosc.length > 0) {
+      summary();
+    }
+  };
+}
+
+/* PODSUMOWANIE */
+function summary() {
+  container.innerHTML = `
+    <h1>🥰 Idealny plan!</h1>
+    <p style="color:white;font-size:1.5rem;margin-top:15px;">
+      🍽️ ${answers.jedzenie}<br>
+      ✨ ${answers.aktywnosc.join(", ")}
+    </p>
+    <p style="color:white;font-size:1.2rem;margin-top:20px;">
+      Już nie mogę się doczekać ❤️
+    </p>
+  `;
+}
+</script>
+
+</body>
+</html>
